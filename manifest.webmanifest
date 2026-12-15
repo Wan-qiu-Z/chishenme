@@ -1,0 +1,36 @@
+{
+  "id": "./",
+  "name": "今天吃什么 · 摇一摇决定",
+  "short_name": "吃什么",
+  "description": "按时间、场合、口味和预算帮你决定吃什么；一键找附近店铺，直接跳转高德地图导航。",
+  "lang": "zh-CN",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#FFF8F0",
+  "theme_color": "#E4552F",
+  "categories": ["food", "lifestyle", "utilities"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    {
+      "name": "摇一个",
+      "short_name": "摇一个",
+      "description": "随机决定今天吃什么",
+      "url": "./index.html?tab=pick",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "菜单库",
+      "short_name": "菜单",
+      "description": "管理可选菜品",
+      "url": "./index.html?tab=menu",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

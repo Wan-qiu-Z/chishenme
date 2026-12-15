@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
+<meta name="description" content="摇一摇决定今天吃什么，一键找附近店铺，直接跳转高德地图导航。" />
+<meta name="theme-color" content="#FFF8F0" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="今天吃什么" />
+<title>今天吃什么</title>
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+<link rel="icon" href="icons/icon-192.png" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div>
+      <h1>今天吃什么</h1>
+      <p class="sub" id="subtitle">别纠结了，交给运气</p>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" id="settingsBtn" aria-label="设置">⚙</button>
+      <div class="clock" id="clock">--:--</div>
+    </div>
+  </header>
+
+  <main class="main">
+    <!-- ============ 抽签 ============ -->
+    <section class="view" id="view-pick">
+      <div id="stage-form">
+        <div class="group">
+          <div class="group-head"><span>跟谁吃</span><em id="sceneHint">按现在的时间自动挑</em></div>
+          <div class="chips" id="sceneChips"></div>
+        </div>
+
+        <div class="group">
+          <div class="group-head"><span>想吃点什么</span><em>可多选，不选也行</em></div>
+          <div class="chips" id="tasteChips"></div>
+        </div>
+
+        <div class="group">
+          <div class="group-head"><span>人均预算</span><em id="budgetHint">不限</em></div>
+          <div class="chips" id="budgetChips"></div>
+        </div>
+
+        <button class="primary" id="rollBtn">帮我选一个</button>
+        <p class="pool-hint" id="poolHint"></p>
+        <button class="key-hint" id="keyHint" hidden>📍 想让店铺列表直接显示在 App 里？填个高德 Key ›</button>
+      </div>
+
+      <div id="stage-result" hidden>
+        <div class="result-card" id="resultCard">
+          <p class="eyebrow" id="resultEyebrow">今天就吃</p>
+          <div class="plate" id="plate"><span id="plateEmoji">🍚</span></div>
+          <h2 class="dish-name" id="dishName"></h2>
+          <p class="dish-desc" id="dishDesc"></p>
+          <div class="meta" id="dishMeta"></div>
+          <div class="dish-tags" id="dishTags"></div>
+          <ul class="reasons" id="reasons"></ul>
+        </div>
+
+        <div class="actions">
+          <button class="primary" id="acceptBtn">就吃这个</button>
+          <div class="row">
+            <button class="ghost" id="againBtn">换一个</button>
+            <button class="ghost" id="mapBtn">看附近</button>
+          </div>
+        </div>
+        <div class="result-links">
+          <button class="link" id="backBtn">← 重新设置条件</button>
+          <button class="link" id="shareResult">分享结果</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 附近店铺 ============ -->
+    <section class="view" id="view-nearby" hidden>
+      <div class="nearby-head">
+        <button class="round-btn" id="nearbyBack" aria-label="返回">←</button>
+        <div class="nearby-title">
+          <h2 id="nearbyTitle">附近吃</h2>
+          <p id="nearbySub"></p>
+        </div>
+        <button class="round-btn" id="nearbyWeb" aria-label="在高德地图中打开" title="在高德地图中打开">↗</button>
+      </div>
+      <div class="nearby-tools" id="nearbyTools" hidden>
+        <span class="tools-label">搜索范围</span>
+        <div class="chips" id="radiusChips"></div>
+      </div>
+      <p class="nearby-loc" id="nearbyLoc"></p>
+      <div id="nearbyBody"></div>
+    </section>
+
+    <!-- ============ 菜单库 ============ -->
+    <section class="view" id="view-menu" hidden>
+      <div class="view-head">
+        <h2>菜单库</h2>
+        <p id="menuHint">点一下就能隐藏，隐藏的菜不会被抽到</p>
+      </div>
+
+      <div class="searchbar">
+        <input id="menuSearch" type="search" placeholder="搜菜名…" autocomplete="off" />
+        <button class="add-mini" id="addBtn">+ 添加</button>
+      </div>
+
+      <div class="add-box" id="addBox" hidden>
+        <input id="newName" placeholder="菜名，比如 楼下那家牛肉粉" maxlength="20" />
+        <label class="field">人均
+          <input id="newPrice" type="number" min="0" max="999" inputmode="numeric" value="30" />
+        </label>
+        <p class="field-label">类型</p>
+        <div class="chips" id="newCatChips"></div>
+        <p class="field-label">适合</p>
+        <div class="chips" id="newSceneChips"></div>
+        <div class="row" style="margin-top:16px">
+          <button class="ghost" id="cancelAdd">取消</button>
+          <button class="primary" id="saveAdd">添加</button>
+        </div>
+      </div>
+
+      <div class="menu-list" id="menuList"></div>
+    </section>
+
+    <!-- ============ 记录 ============ -->
+    <section class="view" id="view-history" hidden>
+      <div class="view-head">
+        <h2>最近吃过</h2>
+        <p>刚吃过的会降权，尽量不连着重复</p>
+      </div>
+      <div class="stats" id="stats"></div>
+      <div class="history-list" id="historyList"></div>
+      <button class="link" id="clearHistory">清空记录</button>
+    </section>
+  </main>
+
+  <nav class="tabbar" id="tabbar">
+    <button class="tab" data-tab="pick"><i>🎲</i><span>抽一个</span></button>
+    <button class="tab" data-tab="menu"><i>📖</i><span>菜单</span></button>
+    <button class="tab" data-tab="history"><i>🕘</i><span>记录</span></button>
+  </nav>
+</div>
+
+<!-- ============ 设置 ============ -->
+<div class="sheet" id="settingsSheet" hidden>
+  <div class="sheet-mask" data-close="1"></div>
+  <div class="sheet-card">
+    <div class="sheet-grab"></div>
+    <h3>设置</h3>
+    <p class="sheet-sub">不填 Key 也能用：点「看附近」会直接跳到高德地图找店。填了 Key，就能在 App 里直接看附近的店铺列表。</p>
+
+    <label class="field-col">
+      <span>高德 Web 服务 Key（选填）</span>
+      <input id="keyInput" placeholder="32 位字母数字，不填也能用" autocomplete="off" spellcheck="false" />
+    </label>
+    <p class="key-source" id="keySource"></p>
+
+    <div class="row" style="margin-top:12px">
+      <button class="ghost" id="keyClear">清除</button>
+      <button class="primary" id="keySave">保存</button>
+    </div>
+
+    <details class="how">
+      <summary>怎么免费申请？（1 分钟）</summary>
+      <ol>
+        <li>打开 <a href="https://console.amap.com/dev/key/app" target="_blank" rel="noopener">高德开放平台控制台</a>，用手机号登录</li>
+        <li>「应用管理」→「创建新应用」，名称随便填</li>
+        <li>点「添加 Key」，服务平台选 <b>Web 服务</b></li>
+        <li>把生成的 Key 复制到上面，点保存</li>
+      </ol>
+      <p class="how-note">免费额度：个人开发者每天 5000 次，日常够用。不想申请也没关系，跳转高德模式不需要 Key。</p>
+    </details>
+
+    <div class="sheet-divider"></div>
+    <h3 class="sheet-h3">定位城市</h3>
+    <p class="sheet-sub">定位失败、或在电脑上用时，就按这个城市的中心找店。留空则交给高德自动定位。</p>
+    <label class="field-col">
+      <span>城市名</span>
+      <input id="cityInput" placeholder="例如：杭州" autocomplete="off" spellcheck="false" maxlength="20" />
+    </label>
+    <div class="row" style="margin-top:12px">
+      <button class="ghost" id="cityClear">清空</button>
+      <button class="primary" id="citySave">保存</button>
+    </div>
+
+    <div class="sheet-divider"></div>
+    <h3 class="sheet-h3">分享给朋友</h3>
+    <p class="sheet-sub">把应用链接发到群里，朋友用手机浏览器打开就能用。定位需要 HTTPS 环境（本地预览除外）。</p>
+    <div class="row">
+      <button class="ghost" id="shareApp">分享应用链接</button>
+      <button class="ghost" id="installApp" hidden>安装到桌面</button>
+    </div>
+
+    <p class="sheet-note">Key、菜单、记录都只保存在这台设备的本地存储里，不会上传。部署时可以在 config.js 里内置 Key，让所有打开网页的人共用，请留意免费额度。地图数据来自高德地图。</p>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="fx" id="fx"></div>
+<p class="sr-only" id="live" aria-live="polite"></p>
+
+<script src="config.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
