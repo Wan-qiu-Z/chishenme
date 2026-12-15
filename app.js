@@ -15,7 +15,7 @@
   ));
   const DAY = 86400000;
   const SRC = 'chishenme';
-  const CONFIG = Object.assign({ amapKey: '', city: '' }, window.APP_CONFIG || {});
+  const CONFIG = Object.assign({ amapKey: '', city: '', shareUrl: '' }, window.APP_CONFIG || {});
   let deferredPrompt = null;
 
   window.addEventListener('beforeinstallprompt', (e) => {
@@ -1153,6 +1153,10 @@
       toast('本地文件链接不能直接分享，部署到网上后就能发给朋友');
       return;
     }
+    if (!data.url) {
+      toast('分享链接需要先部署网页版');
+      return;
+    }
     try {
       if (navigator.share) {
         await navigator.share(data);
@@ -1170,6 +1174,9 @@
   }
 
   function appUrl() {
+    const configured = String(CONFIG.shareUrl || '').trim();
+    if (configured) return configured;
+    if (window.Capacitor) return '';
     return location.href.split('#')[0].split('?')[0];
   }
 
